@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nova desktop app</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<script type="text/template" id="dc-source">
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&amp;display=swap">
+<style>
+body{margin:0}a{color:#5b4ad8}a:hover{color:#4535b8}
+.nv{--bg:#f6f6fb;--elev:#fff;--sunk:#eeeef6;--hov:#f1f0fa;--ink:#1d1e33;--mut:#5e6180;--line:#e4e4ef;--line2:#d2d2e3;--brand:#6c5ce7;--btn:#6c5ce7;--deep:#4535b8;--soft:#eeebff;--bink:#3a2ba8;--ok:#1fae6b;--oks:#e2f7ec;--oki:#0f6b41;--bads:#fde8ec;--badi:#a42640;--warn:#f2a516;--warns:#fef3d9;--warni:#805300;--infos:#e3f3fd;--infoi:#0b5f95;color-scheme:light}
+.nv[data-theme=dark]{--bg:#101120;--elev:#181a2d;--sunk:#0c0d19;--hov:#212439;--ink:#ecedf7;--mut:#a3a6c2;--line:#272a42;--line2:#363a58;--brand:#8b7cff;--deep:#4535b8;--soft:#262350;--bink:#cdc6ff;--ok:#2bc47d;--oks:#12301f;--oki:#7fe3b3;--bads:#3a1822;--badi:#ffa3b3;--warn:#ffb938;--warns:#382a0e;--warni:#ffd27a;--infos:#0f2b3d;--infoi:#9ad6ff;color-scheme:dark}
+.nv *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+.nv button,.nv input,.nv textarea,.nv select{font:inherit;color:inherit}.nv button{cursor:pointer}
+.nv :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.nv h1,.nv h2,.nv h3,.nv p{margin:0}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:16px;border:0;font-weight:800!important;font-size:14px!important;white-space:nowrap;transition:transform 80ms,box-shadow 80ms}
+.b:active:not(:disabled){transform:translateY(3px)}
+.nv .b1{background:var(--btn);color:#fff;box-shadow:0 4px 0 var(--deep)}.nv .b1:hover{background:#5b4ad8}
+.nv .b2{background:var(--elev);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line2)}.nv .b2:hover{background:var(--hov)}
+.nv .b3{background:#14804a;color:#fff;box-shadow:0 4px 0 #0d5c34}.nv .b3:hover{background:#117142}
+.nv .b4{background:transparent;color:var(--mut)}.nv .b4:hover{background:var(--hov);color:var(--ink)}
+.nv .b:disabled{background:var(--sunk);color:var(--mut);box-shadow:0 4px 0 var(--line);cursor:not-allowed}
+.card{background:var(--elev);border:2px solid var(--line);border-radius:24px;padding:22px}
+.t{display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700;background:var(--sunk);color:var(--mut);white-space:nowrap}
+.t.brand{background:var(--soft);color:var(--bink)}.t.ok{background:var(--oks);color:var(--oki)}.t.warn{background:var(--warns);color:var(--warni)}.t.bad{background:var(--bads);color:var(--badi)}.t.info{background:var(--infos);color:var(--infoi)}
+.nv .chip{min-height:44px;border-radius:99px;border:2px solid var(--line);background:var(--elev);color:var(--mut);padding:0 16px;font-size:13px;font-weight:700}.nv .chip:hover{background:var(--hov)}.nv .chip[aria-pressed=true]{border-color:var(--brand);background:var(--soft);color:var(--bink)}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;background:var(--sunk);padding:4px;border-radius:16px}.nv .seg button{min-height:40px;border:0;border-radius:12px;background:transparent;color:var(--mut);padding:0 11px;font-size:13px;font-weight:700}.nv .seg button[aria-pressed=true]{background:var(--elev);color:var(--ink);box-shadow:0 1px 2px rgb(20 20 50/.1)}
+.f{width:100%;border:2px solid var(--line);border-radius:16px;background:var(--elev);padding:11px 15px;font-size:14px!important;font-weight:600!important;line-height:1.5!important}.f:focus{border-color:var(--brand);outline:0!important}.f.need{border-color:var(--warn);background:var(--warns)}
+.nv .nav{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 14px;border-radius:16px;border:2px solid transparent;background:transparent;color:var(--mut);font-size:14.5px;font-weight:800;text-align:left}.nv .nav:hover{background:var(--hov)}.nv .nav[aria-current=page]{border-color:var(--brand);background:var(--soft);color:var(--bink)}
+.nv .job{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:14px;border-radius:18px;border:2px solid var(--line);background:var(--elev);box-shadow:0 4px 0 var(--line2)}.nv .job:hover{background:var(--hov)}.nv .job[aria-pressed=true]{border-color:var(--brand);background:var(--soft);box-shadow:0 4px 0 var(--brand)}
+.lab{font-size:12.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+.tb{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px}.tb th,.tb td{text-align:left;padding:14px 12px;border-bottom:1px solid var(--line);font-weight:600}.tb thead th{font-size:12.5px;font-weight:800;color:var(--mut)}.tb tbody tr:last-child>*{border-bottom:0}
+.row{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px;align-items:start}
+@keyframes sp{to{transform:rotate(360deg)}}.spin{animation:sp 1s linear infinite}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+@media (max-width:900px){.nv .shell{height:auto!important;flex-direction:column;overflow:visible!important}.nv .side{width:auto!important}.nv .split{flex-direction:column;overflow:visible!important}.nv .split>*{width:auto!important;flex:none!important;overflow:visible!important}.row{grid-template-columns:minmax(0,1fr);gap:10px}.nv .win{display:none!important}}
+</style>
+</helmet>
+<div class="nv" data-theme="{{theme}}" style="font-family: Nunito, 'Segoe UI', system-ui, sans-serif; font-size: 15px; font-weight: 600; color: var(--ink); background: var(--bg)">
+<div class="shell" style="display: flex; height: 100vh; min-height: 700px; overflow: hidden">
+
+<aside class="side" style="width: 248px; flex: none; display: flex; flex-direction: column; background: var(--elev); border-right: 2px solid var(--line)">
+  <div style="display: flex; align-items: center; gap: 10px; height: 64px; padding: 0 20px">
+    <svg width="34" height="34" viewBox="0 0 512 512" aria-hidden="true"><rect x="16" y="16" width="480" height="480" rx="116" fill="#6a50e8"></rect><path d="M256 84 C270 202 310 242 428 256 C310 270 270 310 256 428 C242 310 202 270 84 256 C202 242 242 202 256 84 Z" fill="#fff"></path><circle cx="382" cy="130" r="28" fill="#ffb020"></circle></svg>
+    <div style="line-height: 1.1"><div style="font-size: 19px; font-weight: 900; letter-spacing: -0.02em">Nova</div><div style="font-size: 12px; font-weight: 700; color: var(--mut)">AI job agent</div></div>
+  </div>
+  <nav aria-label="Main" style="display: flex; flex-direction: column; gap: 4px; padding: 8px 12px">
+    <sc-for list="{{nav}}" as="n" hint-placeholder-count="5">
+      <button class="nav" aria-current="{{n.cur}}" onClick="{{n.go}}">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.d}}"></path></svg>
+        <span style="flex: 1">{{n.label}}</span>
+        <sc-if value="{{n.badge}}" hint-placeholder-val="{{false}}"><span style="background: #c9354f; color: #fff; border-radius: 99px; min-width: 24px; text-align: center; padding: 2px 7px; font-size: 12px; font-weight: 900">{{n.badge}}</span></sc-if>
+      </button>
+    </sc-for>
+  </nav>
+  <div style="flex: 1"></div>
+  <sc-if value="{{working}}" hint-placeholder-val="{{false}}">
+    <div aria-live="polite" style="margin: 12px; padding: 12px 14px; border-radius: 16px; background: var(--soft); color: var(--bink); font-size: 13px">
+      <div style="font-weight: 800; display: flex; gap: 8px; align-items: center"><svg class="spin" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.6"></path></svg>Nova is preparing</div>
+      <div style="margin-top: 4px">{{working.company}}: {{working.step}}</div>
+    </div>
+  </sc-if>
+  <div style="display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-top: 2px solid var(--line)">
+    <div aria-hidden="true" style="width: 40px; height: 40px; border-radius: 99px; background: #6a50e8; color: #fff; display: grid; place-items: center; font-size: 14px; font-weight: 900">AR</div>
+    <div style="min-width: 0"><div style="font-size: 14px; font-weight: 800">Asha Rao</div><div style="font-size: 12px; color: var(--mut)">Sample profile</div></div>
+  </div>
+</aside>
+
+<main style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+  <header style="display: flex; align-items: center; gap: 14px; min-height: 64px; flex: none; padding: 0 0 0 32px; border-bottom: 2px solid var(--line)">
+    <h1 style="flex: 1; font-size: 19px; font-weight: 900; letter-spacing: -0.02em">{{title}}</h1>
+    <button class="b b4" onClick="{{toggleTheme}}" style="padding: 0 12px">{{themeLabel}}</button>
+    <div class="win" aria-hidden="true" style="display: flex; align-self: flex-start; color: var(--mut)">
+      <svg width="138" height="36" viewBox="0 0 138 36" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M18 18h10M64 13h10v10H64zM110 13l10 10M120 13l-10 10"></path></svg>
+    </div>
+  </header>
+
+  <sc-if value="{{isMatches}}" hint-placeholder-val="{{true}}">
+  <div class="split" style="flex: 1; min-height: 0; display: flex">
+    <section aria-label="Openings" style="width: 412px; flex: none; overflow-y: auto; padding: 22px 18px 28px 32px; display: flex; flex-direction: column; gap: 14px">
+      <div><label for="lnk" style="display: block; font-size: 13.5px; font-weight: 800; margin-bottom: 7px">Found a job yourself?</label><div style="display: flex; gap: 8px"><input id="lnk" class="f" value="{{link}}" onChange="{{setLink}}" placeholder="Paste the job link" style="flex: 1; min-width: 0"><button class="b b2" disabled="{{noLink}}" onClick="{{addLink}}">Add</button></div></div>
+      <div class="seg" style="align-self: flex-start">
+        <sc-for list="{{filters}}" as="x" hint-placeholder-count="3"><button aria-pressed="{{x.on}}" onClick="{{x.go}}">{{x.label}} ({{x.n}})</button></sc-for>
+      </div>
+      <sc-for list="{{list}}" as="j" hint-placeholder-count="5">
+        <button class="job" aria-pressed="{{j.on}}" onClick="{{j.pick}}">
+          <span style="position: relative; width: 52px; height: 52px; flex: none; display: grid; place-items: center">
+            <svg width="52" height="52" viewBox="0 0 52 52" style="position: absolute; inset: 0; transform: rotate(-90deg)" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--line)" stroke-width="5"></circle><circle cx="26" cy="26" r="22" fill="none" stroke="{{j.color}}" stroke-width="5" stroke-linecap="round" stroke-dasharray="{{j.dash}}"></circle></svg>
+            <span style="font-size: 14px; font-weight: 900">{{j.fit}}%</span>
+          </span>
+          <span style="min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px">
+            <span style="font-size: 15px; font-weight: 800; line-height: 1.3; color: var(--ink)">{{j.role}}</span>
+            <span style="font-size: 13px; color: var(--mut)">{{j.company}}, {{j.place}}</span>
+            <span style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 3px"><span class="t">{{j.via}}</span><sc-if value="{{j.tag}}" hint-placeholder-val="{{false}}"><span class="{{j.tagClass}}">{{j.tag}}</span></sc-if></span>
+          </span>
+        </button>
+      </sc-for>
+      <sc-if value="{{listEmpty}}" hint-placeholder-val="{{false}}"><div style="border: 2px dashed var(--line2); border-radius: 24px; padding: 32px 24px; text-align: center; color: var(--mut)">{{emptyText}}</div></sc-if>
+    </section>
+
+    <section aria-label="Opening details" style="flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 22px 32px 0 10px">
+      <sc-if value="{{job}}" hint-placeholder-val="{{true}}">
+      <div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding-bottom: 20px">
+        <div class="card">
+          <div style="display: flex; gap: 20px; align-items: flex-start">
+            <div style="flex: 1; min-width: 0">
+              <h2 style="font-size: 25px; font-weight: 900; line-height: 1.2; letter-spacing: -0.02em">{{job.role}}</h2>
+              <p style="margin-top: 5px; color: var(--mut)">{{job.company}}, {{job.place}}. Posted {{job.posted}}.</p>
+            </div>
+            <div style="text-align: right"><div style="font-size: 32px; font-weight: 900; line-height: 1">{{job.fit}}%</div><div style="font-size: 13px; color: var(--mut); margin-top: 4px">match</div></div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px">
+            <sc-for list="{{job.checks}}" as="c" hint-placeholder-count="4"><span class="{{c.cls}}" style="font-size: 13px">{{c.text}}</span></sc-for>
+          </div>
+          <p style="margin-top: 16px; line-height: 1.6">{{job.why}}</p>
+        </div>
+
+        <sc-if value="{{job.isPreparing}}" hint-placeholder-val="{{false}}">
+          <div class="card" aria-live="polite" style="border-color: var(--brand)">
+            <h3 style="font-size: 17px; font-weight: 900">Preparing your application</h3>
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 14px">
+              <sc-for list="{{prepSteps}}" as="s" hint-placeholder-count="4"><div style="display: flex; justify-content: space-between; gap: 12px"><span>{{s.text}}</span><span class="{{s.cls}}">{{s.state}}</span></div></sc-for>
+            </div>
+          </div>
+        </sc-if>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px">
+          <div class="card">
+            <h3 style="font-size: 17px; font-weight: 900">Skills you have</h3>
+            <div style="display: flex; flex-direction: column; margin-top: 8px">
+              <sc-for list="{{job.have}}" as="s" hint-placeholder-count="4"><div style="padding: 9px 0; border-bottom: 1px solid var(--line)"><div style="display: flex; gap: 8px; align-items: center; font-weight: 800"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--ok)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>{{s.name}}</div><div style="font-size: 13px; color: var(--mut); padding-left: 25px">{{s.proof}}</div></div></sc-for>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 16px">
+            <div class="card">
+              <h3 style="font-size: 17px; font-weight: 900">Not on your resume</h3>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px"><sc-for list="{{job.gaps}}" as="g" hint-placeholder-count="2"><span class="t warn" style="font-size: 13px">{{g}}</span></sc-for></div>
+              <p style="margin-top: 12px; font-size: 13px; line-height: 1.5; color: var(--mut)">Nova never adds a skill you don't have.</p>
+            </div>
+            <sc-if value="{{job.flag}}" hint-placeholder-val="{{false}}"><div style="background: var(--warns); color: var(--warni); border-radius: 24px; padding: 18px 22px"><h3 style="font-size: 17px; font-weight: 900">Check before you approve</h3><p style="margin-top: 6px; font-size: 14px; line-height: 1.55">{{job.flag}}</p></div></sc-if>
+            <div class="card">
+              <h3 style="font-size: 17px; font-weight: 900">How Nova will apply</h3>
+              <p style="margin-top: 8px; font-size: 14px; line-height: 1.6">{{job.how}}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 0 20px; border-top: 2px solid var(--line)">
+        <p style="flex: 1 1 220px; font-size: 13px; color: var(--mut)">{{footNote}}</p>
+        <sc-if value="{{job.isNew}}" hint-placeholder-val="{{true}}"><button class="b b2" onClick="{{reject}}">Reject</button><button class="b b1" onClick="{{approve}}">Approve and prepare</button></sc-if>
+        <sc-if value="{{job.isReady}}" hint-placeholder-val="{{false}}"><button class="b b1" onClick="{{openReview}}">Review application</button></sc-if>
+        <sc-if value="{{job.isRejected}}" hint-placeholder-val="{{false}}"><button class="b b2" onClick="{{restore}}">Move back to review</button></sc-if>
+      </div>
+      </sc-if>
+    </section>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{isReview}}" hint-placeholder-val="{{false}}">
+  <div class="split" style="flex: 1; min-height: 0; display: flex">
+    <section style="flex: 1; min-width: 0; overflow-y: auto; padding: 22px 12px 32px 32px; display: flex; flex-direction: column; gap: 18px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px">
+        <button class="b b4" onClick="{{backToApps}}" style="padding: 0 12px">Back</button>
+        <div style="flex: 1 1 260px"><h2 style="font-size: 21px; font-weight: 900; line-height: 1.25">{{job.role}}</h2><p style="font-size: 14px; color: var(--mut)">{{job.company}}, through {{job.dest}}</p></div>
+        <div class="seg"><sc-for list="{{tabs}}" as="x" hint-placeholder-count="3"><button aria-pressed="{{x.on}}" onClick="{{x.go}}">{{x.label}}</button></sc-for></div>
+      </div>
+
+      <sc-if value="{{tabForm}}" hint-placeholder-val="{{true}}">
+        <sc-for list="{{pages}}" as="p" hint-placeholder-count="3">
+          <div class="card">
+            <h3 style="font-size: 17px; font-weight: 900">{{p.title}}</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin-top: 16px">
+              <sc-for list="{{p.fields}}" as="f" hint-placeholder-count="4">
+                <div style="min-width: 0; grid-column: {{f.col}}">
+                  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 7px"><label for="{{f.id}}" style="font-size: 13.5px; font-weight: 800">{{f.label}}</label><span class="{{f.srcClass}}">{{f.src}}</span></div>
+                  <sc-if value="{{f.long}}" hint-placeholder-val="{{false}}"><textarea id="{{f.id}}" class="{{f.cls}}" rows="4" value="{{f.value}}" onChange="{{f.set}}" readOnly="{{sent}}" style="resize: vertical; display: block"></textarea></sc-if>
+                  <sc-if value="{{f.short}}" hint-placeholder-val="{{true}}"><input id="{{f.id}}" class="{{f.cls}}" value="{{f.value}}" placeholder="{{f.ph}}" onChange="{{f.set}}" readOnly="{{sent}}"></sc-if>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </sc-if>
+
+      <sc-if value="{{tabResume}}" hint-placeholder-val="{{false}}">
+        <div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start">
+          <article style="flex: 1 1 400px; min-width: 0; background: #fff; color: #1d1e33; border: 2px solid var(--line); border-radius: 8px; padding: 38px 40px; font-size: 13.5px; font-weight: 500; line-height: 1.6">
+            <h3 style="font-size: 24px; font-weight: 900; line-height: 1.2">Asha Rao</h3>
+            <p style="color: #5e6180">Senior software engineer. Pune, India. asha.rao@example.com</p>
+            <h4 style="margin: 20px 0 5px; font-size: 14px; font-weight: 800; color: #3a2ba8">Summary</h4>
+            <p style="background: {{cv0.bg}}; border-radius: 4px">{{cv0.text}}</p>
+            <h4 style="margin: 20px 0 5px; font-size: 14px; font-weight: 800; color: #3a2ba8">Skills</h4>
+            <p style="background: {{cv1.bg}}; border-radius: 4px">{{cv1.text}}</p>
+            <h4 style="margin: 20px 0 5px; font-size: 14px; font-weight: 800; color: #3a2ba8">Experience</h4>
+            <p style="font-weight: 800">Senior Software Engineer, Sample Finance Co. (2021 to now)</p>
+            <ul style="margin: 5px 0 14px; padding-left: 20px"><li style="background: {{cv2.bg}}; border-radius: 4px">{{cv2.text}}</li><li>Led a team of four and ran design reviews for new services.</li><li>Moved nightly batch jobs to Kafka events.</li></ul>
+            <p style="font-weight: 800">Software Engineer, Example Systems (2018 to 2021)</p>
+            <ul style="margin: 5px 0 0; padding-left: 20px"><li>Built REST APIs in Java and Spring Boot backed by PostgreSQL.</li><li>Set up CI pipelines and container builds with Docker.</li></ul>
+          </article>
+          <div style="flex: 1 1 230px; display: flex; flex-direction: column; gap: 12px">
+            <div><h3 style="font-size: 17px; font-weight: 900">What Nova changed</h3><p style="font-size: 13px; line-height: 1.5; color: var(--mut); margin-top: 4px">Highlighted on the page. Everything else matches your original resume.</p></div>
+            <sc-for list="{{changes}}" as="c" hint-placeholder-count="3"><div class="card" style="padding: 16px; border-radius: 18px"><div style="font-weight: 800; font-size: 14px">{{c.title}}</div><p style="font-size: 13px; line-height: 1.5; color: var(--mut); margin: 4px 0 10px">{{c.note}}</p><button class="chip" disabled="{{sent}}" aria-pressed="{{c.on}}" onClick="{{c.flip}}">{{c.btn}}</button></div></sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{tabLetter}}" hint-placeholder-val="{{false}}">
+        <div class="card">
+          <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 14px"><label for="letter" style="font-size: 17px; font-weight: 900">Cover letter</label>
+            <sc-if value="{{canEdit}}" hint-placeholder-val="{{true}}"><div style="display: flex; gap: 8px"><button class="chip" aria-pressed="{{letterStd}}" onClick="{{useStd}}">Standard</button><button class="chip" aria-pressed="{{letterShort}}" onClick="{{useShort}}">Shorter</button></div></sc-if></div>
+          <textarea id="letter" class="f" rows="17" value="{{letter}}" onChange="{{setLetter}}" readOnly="{{sent}}" style="resize: vertical; display: block; line-height: 1.7"></textarea>
+        </div>
+      </sc-if>
+    </section>
+
+    <aside aria-label="Submit" style="width: 316px; flex: none; overflow-y: auto; padding: 22px 32px 28px 12px">
+      <div class="card" style="display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <svg width="62" height="64" viewBox="0 0 120 124" aria-hidden="true"><path d="M60 24V14" stroke="#5b41e2" stroke-width="3.5"></path><path d="M60 0C62 7 64 9 71 11C64 13 62 15 60 22C58 15 56 13 49 11C56 9 58 7 60 0Z" fill="#ffb020"></path><path d="M24 72Q15 80 19 90M96 72Q105 80 101 90" stroke="#5e45e6" stroke-width="7" stroke-linecap="round" fill="none"></path><path d="M60 24C88 24 102 44 102 70C102 96 84 110 60 110C36 110 18 96 18 70C18 44 32 24 60 24Z" fill="#7a64ee"></path><ellipse cx="46" cy="60" rx="10.5" ry="12" fill="#fff"></ellipse><ellipse cx="74" cy="60" rx="10.5" ry="12" fill="#fff"></ellipse><circle cx="47" cy="62" r="5.2" fill="#1d1e33"></circle><circle cx="75" cy="62" r="5.2" fill="#1d1e33"></circle><path d="M50 78Q60 88 70 78" stroke="#1d1e33" stroke-width="3.2" fill="none" stroke-linecap="round"></path></svg>
+          <h3 style="flex: 1; font-size: 17px; font-weight: 900; line-height: 1.3">{{sideTitle}}</h3>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px; font-size: 14px">
+          <div><div style="font-size: 13px; color: var(--mut)">Goes to</div><div style="font-weight: 800">{{job.dest}}</div></div>
+          <div><div style="font-size: 13px; color: var(--mut)">Resume</div><div style="font-weight: 800; overflow-wrap: anywhere">{{job.file}}</div></div>
+          <div><div style="font-size: 13px; color: var(--mut)">Cover letter</div><div style="font-weight: 800">{{letterState}}</div></div>
+          <div><div style="font-size: 13px; color: var(--mut)">Form answers</div><div style="font-weight: 800">{{answered}}</div></div>
+        </div>
+        <sc-if value="{{missing}}" hint-placeholder-val="{{true}}"><div style="background: var(--warns); color: var(--warni); border-radius: 16px; padding: 12px 14px; font-size: 13.5px; line-height: 1.5"><strong>Nova needs your answer:</strong> {{missing}}</div></sc-if>
+        <sc-if value="{{canEdit}}" hint-placeholder-val="{{true}}">
+          <button class="b b3" disabled="{{blocked}}" onClick="{{submit}}" style="width: 100%">Approve and submit</button>
+          <button class="b b4" onClick="{{discard}}" style="width: 100%">Don't apply</button>
+          <p style="font-size: 13px; line-height: 1.5; color: var(--mut)">Nothing is sent until you approve.</p>
+        </sc-if>
+        <sc-if value="{{sent}}" hint-placeholder-val="{{false}}"><p style="font-size: 14px; line-height: 1.5; color: var(--mut)">This is exactly what was sent. It can no longer be edited.</p><button class="b b1" onClick="{{goMatches}}" style="width: 100%">See more matches</button></sc-if>
+      </div>
+    </aside>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{isApps}}" hint-placeholder-val="{{false}}">
+  <div style="flex: 1; min-height: 0; overflow-y: auto"><div style="max-width: 1080px; margin: 0 auto; padding: 28px 32px; display: flex; flex-direction: column; gap: 30px">
+    <section>
+      <h2 style="font-size: 18px; font-weight: 900; margin-bottom: 14px">Waiting for your approval</h2>
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <sc-for list="{{ready}}" as="j" hint-placeholder-count="1"><div class="card" style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px"><div style="flex: 1 1 280px"><div style="font-size: 16px; font-weight: 800">{{j.role}}</div><div style="font-size: 14px; color: var(--mut)">{{j.company}}, through {{j.dest}}</div></div><button class="b b1" onClick="{{j.review}}">Review application</button></div></sc-for>
+        <sc-if value="{{noReady}}" hint-placeholder-val="{{false}}"><div style="border: 2px dashed var(--line2); border-radius: 24px; padding: 28px; text-align: center; color: var(--mut)">Nothing is waiting. Approve a match and Nova will prepare it.</div></sc-if>
+      </div>
+    </section>
+    <section>
+      <h2 style="font-size: 18px; font-weight: 900; margin-bottom: 14px">Submitted</h2>
+      <div class="card" style="padding: 6px 12px; overflow-x: auto">
+        <table class="tb" style="min-width: 900px">
+          <thead><tr><th scope="col" style="width: 25%">Role</th><th scope="col" style="width: 16%">Applied through</th><th scope="col" style="width: 9%">Sent</th><th scope="col" style="width: 15%">Stage</th><th scope="col" style="width: 35%">Actions</th></tr></thead>
+          <tbody data-dc="tbody"><template data-dc="sc-for" list="{{submitted}}" as="j"><tr><th scope="row"><div style="font-weight: 800">{{j.role}}</div><div style="font-size: 13px; color: var(--mut)">{{j.company}}</div></th><td>{{j.dest}}</td><td>{{j.when}}</td><td><select class="f" aria-label="Stage" value="{{j.stage}}" onChange="{{j.setStage}}" style="min-height: 44px; padding: 8px 10px"><option value="Applied">Applied</option><option value="Interview">Interview</option><option value="Offer">Offer</option><option value="Closed">Closed</option></select></td><td><div style="display: flex; flex-wrap: wrap; gap: 8px"><button class="chip" onClick="{{j.review}}">What was sent</button><sc-if value="{{j.nextLabel}}" hint-placeholder-val="{{true}}"><button class="chip" onClick="{{j.nextGo}}">{{j.nextLabel}}</button></sc-if></div></td></tr></template></tbody>
+        </table>
+      </div>
+      <sc-if value="{{follow}}" hint-placeholder-val="{{false}}"><div class="card" style="margin-top: 14px"><label for="fu" style="display: block; font-size: 17px; font-weight: 900">Follow-up to {{follow.company}}</label><p style="font-size: 14px; color: var(--mut); margin: 4px 0 12px">Nova drafts it. You send it.</p><textarea id="fu" class="f" rows="7" value="{{follow.text}}" onChange="{{follow.set}}" style="resize: vertical; display: block"></textarea><div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px"><button class="b b4" onClick="{{follow.close}}">Close</button><button class="b b1" onClick="{{follow.copy}}">Copy message</button></div></div></sc-if>
+    </section>
+  </div></div>
+  </sc-if>
+
+  <sc-if value="{{isLog}}" hint-placeholder-val="{{false}}">
+  <div style="flex: 1; min-height: 0; overflow-y: auto"><div style="max-width: 860px; margin: 0 auto; padding: 28px 32px">
+    <p style="color: var(--mut); margin-bottom: 16px">Everything Nova has done on your behalf, newest first.</p>
+    <div class="card" style="padding: 6px 22px"><sc-for list="{{log}}" as="e" hint-placeholder-count="5"><div style="display: flex; gap: 20px; padding: 14px 0; border-bottom: 1px solid var(--line)"><span style="width: 92px; flex: none; font-size: 13px; line-height: 1.6; color: var(--mut)">{{e.t}}</span><span style="flex: 1; line-height: 1.5">{{e.x}}</span></div></sc-for></div>
+  </div></div>
+  </sc-if>
+
+  <sc-if value="{{isResume}}" hint-placeholder-val="{{false}}">
+  <div style="flex: 1; min-height: 0; overflow-y: auto"><div style="max-width: 1040px; margin: 0 auto; padding: 28px 32px; display: flex; flex-direction: column; gap: 18px">
+    <div class="card" style="display: flex; flex-wrap: wrap; align-items: center; gap: 18px">
+      <div style="flex: 1 1 320px"><h2 style="font-size: 18px; font-weight: 900">Asha_Rao_Resume.pdf</h2><p style="font-size: 14px; line-height: 1.5; color: var(--mut); margin-top: 4px">Your original. Nova matches jobs against it and makes a tailored copy for each application.</p></div>
+      <label class="b b2" style="cursor: pointer">Replace resume<input type="file" accept=".pdf,.docx" style="width: 1px; height: 1px; opacity: 0; position: absolute"></label>
+    </div>
+    <div class="card"><h2 style="font-size: 18px; font-weight: 900">Skills Nova found</h2><p style="font-size: 14px; color: var(--mut); margin: 4px 0 14px">Turn off any you don't want used for matching.</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{skills}}" as="c" hint-placeholder-count="8"><button class="chip" aria-pressed="{{c.on}}" onClick="{{c.flip}}">{{c.name}}</button></sc-for></div></div>
+    <div class="card"><h2 style="font-size: 18px; font-weight: 900">Saved answers</h2><p style="font-size: 14px; color: var(--mut); margin: 4px 0 16px">Job portals ask these again and again. Nova fills them in and you still see them before anything is sent.</p>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px">
+        <div><label for="a1" style="display: block; font-size: 13.5px; font-weight: 800; margin-bottom: 7px">Phone</label><input id="a1" class="f" value="{{txt.a1}}" onChange="{{typed.a1}}"></div>
+        <div><label for="a2" style="display: block; font-size: 13.5px; font-weight: 800; margin-bottom: 7px">Work authorization</label><input id="a2" class="f" value="{{txt.a2}}" onChange="{{typed.a2}}"></div>
+        <div><label for="a3" style="display: block; font-size: 13.5px; font-weight: 800; margin-bottom: 7px">Willing to relocate</label><input id="a3" class="f" value="{{txt.a3}}" onChange="{{typed.a3}}"></div>
+        <div><label for="a4" style="display: block; font-size: 13.5px; font-weight: 800; margin-bottom: 7px">Notice period</label><input id="a4" class="f" placeholder="Not saved: Nova will ask each time" value="{{txt.a4}}" onChange="{{typed.a4}}"></div>
+      </div></div>
+  </div></div>
+  </sc-if>
+
+  <sc-if value="{{isPrefs}}" hint-placeholder-val="{{false}}">
+  <div style="flex: 1; min-height: 0; overflow-y: auto"><div style="max-width: 980px; margin: 0 auto; padding: 28px 32px; display: flex; flex-direction: column; gap: 18px">
+    <div class="card" style="display: flex; flex-direction: column; gap: 24px"><h2 style="font-size: 18px; font-weight: 900">What you're looking for</h2>
+      <div class="row"><label for="p1" style="font-size: 14px; font-weight: 800; padding-top: 11px">Job titles</label><input id="p1" class="f" value="{{txt.p1}}" onChange="{{typed.p1}}"></div>
+      <div class="row"><label for="p2" style="font-size: 14px; font-weight: 800; padding-top: 11px">Locations</label><input id="p2" class="f" value="{{txt.p2}}" onChange="{{typed.p2}}"></div>
+      <div class="row"><div style="font-size: 14px; font-weight: 800; padding-top: 11px">Work style</div><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{modes}}" as="c" hint-placeholder-count="3"><button class="chip" aria-pressed="{{c.on}}" onClick="{{c.flip}}">{{c.name}}</button></sc-for></div></div>
+      <div class="row"><div style="font-size: 14px; font-weight: 800; padding-top: 11px">Job type</div><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{types}}" as="c" hint-placeholder-count="3"><button class="chip" aria-pressed="{{c.on}}" onClick="{{c.flip}}">{{c.name}}</button></sc-for></div></div>
+      <div class="row"><label for="p3" style="font-size: 14px; font-weight: 800; padding-top: 11px">Minimum salary (₹ lakh a year)</label><input id="p3" class="f" type="number" style="max-width: 180px" value="{{txt.p3}}" onChange="{{typed.p3}}"></div>
+      <div class="row"><label for="p4" style="font-size: 14px; font-weight: 800; padding-top: 11px">Companies to skip</label><input id="p4" class="f" placeholder="Your current employer, for example" value="{{txt.p4}}" onChange="{{typed.p4}}"></div>
+    </div>
+    <div class="card" style="display: flex; flex-direction: column; gap: 24px"><h2 style="font-size: 18px; font-weight: 900">How Nova searches</h2>
+      <div class="row"><label for="p5"><span style="display: block; font-size: 14px; font-weight: 800">Lowest match to show</span><span style="font-size: 13px; color: var(--mut)">Weaker matches stay hidden.</span></label><div style="display: flex; align-items: center; gap: 16px"><input id="p5" type="range" min="40" max="95" value="{{minFit}}" onChange="{{setMinFit}}" style="flex: 1; accent-color: var(--brand); height: 44px"><strong style="font-size: 18px; min-width: 48px">{{minFit}}%</strong></div></div>
+      <div class="row"><div style="font-size: 14px; font-weight: 800; padding-top: 11px">Check LinkedIn</div><div class="seg" style="justify-self: start"><sc-for list="{{freq}}" as="x" hint-placeholder-count="3"><button aria-pressed="{{x.on}}" onClick="{{x.go}}">{{x.label}}</button></sc-for></div></div>
+      <div class="row"><div><div style="font-size: 14px; font-weight: 800">Most applications in a day</div><div style="font-size: 13px; line-height: 1.5; color: var(--mut)">A low number is safer for your LinkedIn account.</div></div><div class="seg" style="justify-self: start"><sc-for list="{{cap}}" as="x" hint-placeholder-count="3"><button aria-pressed="{{x.on}}" onClick="{{x.go}}">{{x.label}}</button></sc-for></div></div>
+      <div class="row"><div style="font-size: 14px; font-weight: 800; padding-top: 11px">Cover letter</div><div class="seg" style="justify-self: start"><sc-for list="{{letterPref}}" as="x" hint-placeholder-count="2"><button aria-pressed="{{x.on}}" onClick="{{x.go}}">{{x.label}}</button></sc-for></div></div>
+    </div>
+  </div></div>
+  </sc-if>
+
+  <sc-if value="{{isSettings}}" hint-placeholder-val="{{false}}">
+  <div style="flex: 1; min-height: 0; overflow-y: auto"><div style="max-width: 980px; margin: 0 auto; padding: 28px 32px; display: flex; flex-direction: column; gap: 18px">
+    <div class="card"><h2 style="font-size: 18px; font-weight: 900">Connections</h2>
+      <sc-for list="{{conns}}" as="c" hint-placeholder-count="3"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; background: var(--sunk); border-radius: 18px; padding: 16px 18px; margin-top: 14px"><div style="flex: 1 1 300px"><div style="display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 800">{{c.name}} <span class="{{c.cls}}">{{c.state}}</span></div><p style="font-size: 13.5px; line-height: 1.5; color: var(--mut); margin-top: 3px">{{c.note}}</p></div><button class="{{c.btnClass}}" onClick="{{c.flip}}">{{c.btn}}</button></div></sc-for>
+    </div>
+    <div class="card"><h2 style="font-size: 18px; font-weight: 900">Which AI does what</h2><p style="font-size: 14px; color: var(--mut); margin: 4px 0 18px">{{aiNote}}</p>
+      <div style="display: flex; flex-direction: column; gap: 16px"><sc-for list="{{tasks}}" as="k" hint-placeholder-count="4"><div class="row" style="align-items: center"><div style="font-size: 14px; font-weight: 800">{{k.name}}</div><div class="seg" style="justify-self: start"><button aria-pressed="{{k.c}}" disabled="{{noClaude}}" onClick="{{k.useC}}">Claude</button><button aria-pressed="{{k.g}}" disabled="{{noGpt}}" onClick="{{k.useG}}">ChatGPT</button></div></div></sc-for></div></div>
+    <div class="card"><h2 style="font-size: 18px; font-weight: 900">Approval</h2><p style="font-size: 14px; line-height: 1.6; margin-top: 8px">Nova always asks twice: once before it prepares an application, and again before it submits. This can't be turned off. If a portal needs a login, a one-time code or a captcha, Nova stops and hands you the browser.</p></div>
+  </div></div>
+  </sc-if>
+</main>
+</div>
+
+<sc-if value="{{toast}}" hint-placeholder-val="{{false}}">
+<div role="status" style="position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; background: #1d1e33; color: #fff; border: 1px solid #4a4d70; border-radius: 18px; padding: 8px 10px 8px 20px; font-size: 14px; max-width: 90vw">
+  <span>{{toast.text}}</span>
+  <sc-if value="{{toast.act}}" hint-placeholder-val="{{false}}"><button onClick="{{toast.act}}" style="min-height: 44px; border: 0; background: transparent; color: #cdc6ff; font-weight: 800; padding: 0 12px">{{toast.btn}}</button></sc-if>
+  <button aria-label="Dismiss" onClick="{{closeToast}}" style="width: 44px; height: 44px; border: 0; background: transparent; color: #fff"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+</div>
+</sc-if>
+</div>
+</script>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1400,"height":900}}'>
+const PROOF = {
+  'Java': '8 years, both roles', 'Spring Boot': 'Services at both companies', 'Kafka': 'Moved batch jobs to events', 'PostgreSQL': 'APIs at Example Systems',
+  'REST APIs': 'Built at Example Systems', 'Docker': 'Container builds and CI', 'Team leadership': 'Led a team of four', 'CI/CD': 'Set up build pipelines', 'System design': 'Ran design reviews'
+};
+const J = (id, role, company, place, fit, easy, posted, pay, mode, have, gaps, focus, why, status, when) => ({ id, role, company, place, fit, easy, posted, pay, mode, have, gaps, focus, why, status, when });
+const JOBS = [
+  J('tide', 'Senior Java Engineer, Payments', 'Tidewise Pay', 'Pune', 94, false, 'today', '₹42 to 55 lakh', 'Hybrid', ['Java', 'Spring Boot', 'Kafka', 'PostgreSQL', 'System design'], ['Kubernetes'], 'event-driven finance systems', 'Almost every must-have is on your resume, and your finance background fits their payments team. Kubernetes is listed as nice to have.', 'new'),
+  J('kite', 'Backend Engineer', 'Kitebridge', 'Remote, India', 89, true, 'yesterday', '₹36 to 44 lakh', 'Remote', ['Java', 'REST APIs', 'PostgreSQL', 'Docker'], ['GraphQL'], 'clean, well-tested APIs', 'A strong skills match and fully remote. The role is a step down in seniority from your current one.', 'new'),
+  J('harbor', 'Staff Engineer, Platform', 'Harbor Health', 'Bengaluru', 82, false, '2 days ago', '₹60 to 72 lakh', 'Hybrid', ['Java', 'System design', 'Team leadership', 'CI/CD'], ['Terraform', 'AWS'], 'platform design and technical leadership', 'Your design reviews and team lead work fit well. They ask for hands-on cloud infrastructure, which your resume does not show.', 'ready'),
+  J('fennel', 'Software Engineer II', 'Fennel Logistics', 'Hyderabad', 78, true, '3 days ago', 'Salary not listed', 'On site', ['Java', 'Spring Boot', 'Docker'], ['Go', 'Redis'], 'reliable backend services', 'The core Java work matches. The job is on site and does not list a salary, so check both before you approve.', 'new'),
+  J('north', 'Java Architect', 'Northgate Lending', 'Pune', 71, false, '4 days ago', '₹58 to 70 lakh', 'Hybrid', ['Java', 'Spring Boot', 'System design'], ['Drools', 'Solution architecture'], 'lending and finance systems', 'Good industry fit. They want previous experience in an architect role, which is the main gap.', 'new'),
+  J('palette', 'Java Developer', 'Palette Studio', 'Remote, India', 80, true, 'last week', '₹36 to 40 lakh', 'Remote', ['Java', 'REST APIs', 'CI/CD'], ['React'], 'API development', 'A good match on backend skills.', 'submitted', '26 Dec'),
+  J('orchard', 'Senior Backend Engineer', 'Orchard Retail', 'Bengaluru', 86, false, 'last week', '₹45 to 52 lakh', 'Hybrid', ['Java', 'Kafka', 'PostgreSQL'], ['Elasticsearch'], 'event-driven systems', 'A strong match on events and data.', 'submitted', '24 Dec'),
+  J('cobalt', 'Backend Engineer, Integrations', 'Cobalt Freight', 'Pune', 84, false, 'today', '₹40 to 48 lakh', 'Hybrid', ['Java', 'REST APIs', 'Kafka', 'Docker'], ['gRPC'], 'system integrations', 'You added this one. Your API and Kafka work covers most of what they ask for.', 'hidden')
+];
+const FLAGS = { fennel: 'No salary is listed, and this job has been posted three times since October.', north: 'The posting asks for 12 years of experience. Your resume shows 8.' };
+const PREP = ['Reading the job description', 'Tailoring your resume', 'Writing the cover letter', 'Filling in the form'];
+const ICON = {
+  matches: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM21 21l-4.3-4.3',
+  apps: 'M22 2 11 13M22 2l-7 20-4-9-9-4Z',
+  resume: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8ZM14 2v6h6M8 13h8M8 17h5',
+  prefs: 'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',
+  log: 'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
+  settings: 'M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0ZM12 18v4'
+};
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.timers = [];
+    this.state = {
+      screen: 'matches', filter: 'new', sel: 'tide', tab: 'form', theme: 'light', step: {}, vals: {}, revert: {}, letters: {}, letterKind: {}, toast: null,
+      txt: {"a1":"+91 00000 00000","a2":"Authorized to work in India","a3":"Yes, within India","a4":"","p1":"Senior Java Engineer, Backend Engineer, Java Architect","p2":"Pune, Bengaluru, Hyderabad","p3":"35","p4":""},
+      status: Object.fromEntries(JOBS.map(j => [j.id, j.status])), when: {}, minFit: 60, freq: 'Every few hours', letterPref: 'Only when asked for', cap: '10', link: '', stage: { orchard: 'Interview' }, follow: null, followText: '',
+      log: [['Today', 'Prepared an application for Harbor Health. Waiting for your approval.'], ['Today', 'Checked LinkedIn and found 4 new openings that fit your preferences.'], ['26 Dec', 'Sent your approved application to Palette Studio through LinkedIn Easy Apply.'], ['24 Dec', 'Stopped at the Orchard Retail login page and handed you the browser.'], ['24 Dec', 'Sent your approved application to Orchard Retail through its careers portal.']].map(([t, x]) => ({ t, x })),
+      off: { 'On site': true, 'Contract': true, 'Part time': true }, conn: { li: true, claude: true, gpt: false }, ai: {}
+    };
+  }
+  componentWillUnmount() { this.timers.forEach(clearTimeout); }
+  mark(id, st) { this.setState(s => ({ status: { ...s.status, [id]: st } })); }
+  note(x) { this.setState(s => ({ log: [{ t: 'Just now', x }, ...s.log] })); }
+  dest(j) { return j.easy ? 'LinkedIn Easy Apply' : j.company + ' careers portal'; }
+  form(j) {
+    const P = 'From your profile', R = 'From your resume', N = 'Written by Nova';
+    const contact = [['name', 'Full name', 'Asha Rao', P], ['email', 'Email', 'asha.rao@example.com', P], ['phone', 'Phone', '+91 00000 00000', P], ['city', 'City', 'Pune, India', P]];
+    const why = ['why', 'Why do you want to work at ' + j.company + '?', 'I have spent 8 years building Java services, most recently in finance. This role centres on ' + j.focus + ', which is the part of my work I want to keep growing in.', N, 1];
+    const notice = ['notice', 'Notice period', '', 'need'];
+    const auth = ['auth', 'Work authorization', 'Authorized to work in India', P];
+    if (j.easy) return [{ title: 'Contact', f: contact }, { title: 'Questions from the employer', f: [['years', 'Years of Java experience', '8', R], auth, notice] }];
+    return [{ title: 'Page 1: Your details', f: contact }, { title: 'Page 2: Experience', f: [['cur', 'Current title', 'Senior Software Engineer', R], ['emp', 'Current employer', 'Sample Finance Co.', R], ['years', 'Years of experience', '8', R], ['edu', 'Highest degree', 'B.E., Computer Engineering', R]] }, { title: 'Page 3: Application questions', f: [why, auth, notice, ['pay', 'Expected salary', '', 'need']] }];
+  }
+  letterText(j, kind) {
+    const a = 'Dear hiring team,\n\nI am applying for the ' + j.role + ' role at ' + j.company + '. I have 8 years of experience building backend services in Java and Spring Boot, and your focus on ' + j.focus + ' is close to the work I do today.';
+    const b = '\n\nAt Sample Finance Co. I moved nightly batch jobs to Kafka events, led a team of four and ran design reviews for new services. Before that I built REST APIs backed by PostgreSQL at Example Systems, and set up the pipelines that shipped them.';
+    const c = '\n\nI have not worked with ' + j.gaps[0] + ' in production, and I would be glad to learn it on the job.';
+    return a + (kind === 'short' ? '' : b + c) + '\n\nThank you for your time. I would welcome a conversation.\n\nAsha Rao';
+  }
+  approve(id) {
+    const co = JOBS.find(j => j.id === id).company;
+    this.note('You approved ' + co + '. Started preparing the application.');
+    this.setState(s => ({ status: { ...s.status, [id]: 'preparing' }, step: { ...s.step, [id]: 0 }, filter: 'progress', toast: null }));
+    PREP.forEach((_, i) => this.timers.push(setTimeout(() => {
+      this.setState(s => ({ step: { ...s.step, [id]: i + 1 } }));
+      if (i === PREP.length - 1) {
+        this.mark(id, 'ready');
+        this.note('Prepared an application for ' + co + '. Waiting for your approval.');
+        this.setState({ toast: { text: JOBS.find(j => j.id === id).company + ' application is ready for you to check.', btn: 'Review', act: () => this.review(id) } });
+      }
+    }, (i + 1) * 1100)));
+  }
+  review(id) { this.setState({ screen: 'review', sel: id, tab: 'form', toast: null }); }
+  next(status) { const n = JOBS.find(j => status[j.id] === 'new' && j.fit >= this.state.minFit); return n ? n.id : null; }
+  reject(id, prev) {
+    this.note('You rejected ' + JOBS.find(j => j.id === id).company + '. Nothing was sent.');
+    const status = { ...this.state.status, [id]: 'rejected' };
+    this.setState({ status, screen: 'matches', filter: 'new', sel: this.next(status), toast: { text: 'Rejected ' + JOBS.find(j => j.id === id).company + '. Nova will not apply.', btn: 'Undo', act: () => this.setState(s => ({ log: [{ t: 'Just now', x: 'You undid that rejection.' }, ...s.log], status: { ...s.status, [id]: prev }, sel: id, filter: prev === 'new' ? 'new' : 'progress', toast: null })) } });
+  }
+  renderVals() {
+    const s = this.state, st = s.status;
+    const inF = { new: j => st[j.id] === 'new' && j.fit >= s.minFit, progress: j => st[j.id] === 'preparing' || st[j.id] === 'ready', rejected: j => st[j.id] === 'rejected' };
+    const deco = j => ({ ...j, dest: this.dest(j), via: j.easy ? 'Easy Apply' : 'Company portal', when: s.when[j.id] || j.when, review: () => this.review(j.id) });
+    const list = JOBS.filter(inF[s.filter]).map(j => ({ ...deco(j), on: j.id === s.sel, pick: () => this.setState({ sel: j.id }), color: j.fit >= 85 ? 'var(--ok)' : j.fit >= 75 ? 'var(--brand)' : 'var(--warn)', dash: (138.2 * j.fit / 100) + ' 139', tag: st[j.id] === 'ready' ? 'Ready for you' : st[j.id] === 'preparing' ? 'Preparing' : '', tagClass: st[j.id] === 'ready' ? 't ok' : 't brand' }));
+    const raw = JOBS.find(j => j.id === s.sel && (s.screen === 'review' || inF[s.filter](j)));
+    const ready = JOBS.filter(j => st[j.id] === 'ready').map(deco);
+    const submitted = JOBS.filter(j => st[j.id] === 'submitted').map(deco).sort((a, b) => (b.when === 'Just now') - (a.when === 'Just now'));
+    submitted.forEach(j => {
+      j.stage = s.stage[j.id] || 'Applied';
+      j.setStage = e => { const v = e.target.value; this.setState(q => ({ stage: { ...q.stage, [j.id]: v } })); };
+      j.nextLabel = { Applied: 'Draft follow-up', Interview: 'Practice in Ascend' }[j.stage] || '';
+      j.nextGo = j.stage === 'Applied' ? () => this.setState({ follow: j.id, followText: 'Hello,\n\nI recently applied for the ' + j.role + ' role at ' + j.company + ' and remain very interested. Is there anything else I can share to help with your review?\n\nThank you,\nAsha Rao' }) : () => this.setState({ toast: { text: 'In the real app, this opens Ascend with the ' + j.company + ' job description loaded.' } });
+    });
+    const fj = submitted.find(j => j.id === s.follow);
+    const w = JOBS.find(j => st[j.id] === 'preparing');
+    const flipOff = n => ({ name: n, on: !s.off[n], flip: () => this.setState(q => ({ off: { ...q.off, [n]: !q.off[n] } })) });
+    const pickOne = (key, opts) => opts.map(o => ({ label: o, on: s[key] === o, go: () => this.setState({ [key]: o }) }));
+    const out = {
+      theme: s.theme, themeLabel: s.theme === 'light' ? 'Dark mode' : 'Light mode', toggleTheme: () => this.setState({ theme: s.theme === 'light' ? 'dark' : 'light' }),
+      title: { matches: 'Matches', review: 'Review application', apps: 'Applications', log: 'Activity', resume: 'Resume and answers', prefs: 'Job preferences', settings: 'Settings' }[s.screen],
+      nav: [['matches', 'Matches', JOBS.filter(inF.new).length], ['apps', 'Applications', ready.length], ['log', 'Activity', 0], ['resume', 'Resume', 0], ['prefs', 'Preferences', 0], ['settings', 'Settings', 0]].map(([k, label, n]) => ({ label, d: ICON[k], badge: n ? String(n) : '', cur: s.screen === k || (k === 'apps' && s.screen === 'review') ? 'page' : undefined, go: () => this.setState({ screen: k, toast: null }) })),
+      working: w ? { company: w.company, step: PREP[Math.min(s.step[w.id] || 0, 3)].toLowerCase() } : null,
+      isMatches: s.screen === 'matches', isReview: s.screen === 'review' && !!raw, isApps: s.screen === 'apps', isResume: s.screen === 'resume', isLog: s.screen === 'log', log: s.log, cap: pickOne('cap', ['5', '10', '20']),
+      txt: s.txt, typed: Object.fromEntries(Object.keys(s.txt).map(k => [k, e => { const v = e.target.value; this.setState(q => ({ txt: { ...q.txt, [k]: v } })); }])),
+      link: s.link, noLink: !s.link.trim(), setLink: e => this.setState({ link: e.target.value }),
+      addLink: () => { if (st.cobalt !== 'hidden') return this.setState({ link: '', toast: { text: 'This prototype can add one sample opening. It is already in your list.' } }); this.note('Read the link you added and scored Cobalt Freight at 84%.'); this.setState({ link: '', filter: 'new', sel: 'cobalt', status: { ...st, cobalt: 'new' }, toast: { text: 'Added a sample opening from your link.' } }); },
+      follow: fj ? { company: fj.company, text: s.followText, set: e => this.setState({ followText: e.target.value }), close: () => this.setState({ follow: null }), copy: () => { const ok = () => this.setState({ toast: { text: 'Message copied.' } }), no = () => this.setState({ toast: { text: 'Copying is blocked here. Select the text and copy it.' } }); try { navigator.clipboard.writeText(s.followText).then(ok, no); } catch (e) { no(); } } } : null, isPrefs: s.screen === 'prefs', isSettings: s.screen === 'settings',
+      filters: [['new', 'To review'], ['progress', 'In progress'], ['rejected', 'Rejected']].map(([k, label]) => ({ label, n: JOBS.filter(inF[k]).length, on: s.filter === k, go: () => { const f = JOBS.find(inF[k]); this.setState({ filter: k, sel: f ? f.id : null }); } })),
+      list, listEmpty: !list.length, emptyText: { new: 'You have reviewed every match. Nova will add new openings here.', progress: 'Nothing in progress. Approve a match to start.', rejected: 'No rejected openings.' }[s.filter],
+      ready, noReady: !ready.length, submitted, job: null,
+      goMatches: () => { const id = this.next(st); this.setState({ screen: 'matches', filter: 'new', sel: id }); },
+      backToApps: () => this.setState({ screen: 'apps' }),
+      toast: s.toast, closeToast: () => this.setState({ toast: null }),
+      skills: Object.keys(PROOF).map(flipOff), modes: ['Remote', 'Hybrid', 'On site'].map(flipOff), types: ['Full time', 'Contract', 'Part time'].map(flipOff),
+      minFit: s.minFit, setMinFit: e => this.setState({ minFit: Number(e.target.value) }),
+      freq: pickOne('freq', ['Every few hours', 'Once a day', 'Only when I ask']), letterPref: pickOne('letterPref', ['Only when asked for', 'Whenever possible']),
+      conns: [['li', 'LinkedIn', 'Nova finds openings and uses Easy Apply through your own signed-in browser session.'], ['claude', 'Claude', 'Uses your Claude subscription through your Claude Code sign-in.'], ['gpt', 'ChatGPT', 'Uses your ChatGPT subscription through your Codex sign-in.']].map(([k, name, note]) => ({ name, note, state: s.conn[k] ? 'Connected' : 'Not connected', cls: s.conn[k] ? 't ok' : 't', btn: s.conn[k] ? 'Disconnect' : 'Connect', btnClass: s.conn[k] ? 'b b4' : 'b b1', flip: () => this.setState(q => ({ conn: { ...q.conn, [k]: !q.conn[k] } })) })),
+      noGpt: !s.conn.gpt, noClaude: !s.conn.claude,
+      aiNote: s.conn.gpt && s.conn.claude ? 'Pick one for each kind of work.' : s.conn.claude ? 'Connect ChatGPT above to split the work.' : s.conn.gpt ? 'Connect Claude above to split the work.' : 'Connect at least one AI above. Nova can\'t work without it.',
+      tasks: ['Matching jobs', 'Tailoring resumes', 'Cover letters', 'Filling in forms'].map(n => { const c = s.conn.claude && !(s.conn.gpt && s.ai[n] === 'g'); return { name: n, c, g: s.conn.gpt && !c, useC: () => this.setState(q => ({ ai: { ...q.ai, [n]: 'c' } })), useG: () => this.setState(q => ({ ai: { ...q.ai, [n]: 'g' } })) }; })
+    };
+    if (!raw) return out;
+    const id = raw.id, me = st[id], sent = me === 'submitted';
+    const payKnown = raw.pay.startsWith('₹');
+    out.job = { ...deco(raw), flag: FLAGS[id] || '', isNew: me === 'new', isReady: me === 'ready', isPreparing: me === 'preparing', isRejected: me === 'rejected', file: 'Asha_Rao_' + raw.company.replace(/ /g, '_') + '.pdf',
+      have: raw.have.map(n => ({ name: n, proof: PROOF[n] })),
+      checks: [{ text: raw.pay, cls: payKnown ? 't ok' : 't warn' }, { text: raw.mode, cls: raw.mode === 'On site' ? 't warn' : 't ok' }, { text: raw.place, cls: 't ok' }, { text: 'Full time', cls: 't ok' }],
+      how: raw.easy ? 'Through LinkedIn Easy Apply, with a resume tailored to this job.' : 'LinkedIn links out to the ' + raw.company + ' careers portal. Nova opens it, fills in 3 pages, and attaches a tailored resume and a cover letter.' };
+    out.footNote = { new: 'Approving only prepares the application. You check everything before it is sent.', preparing: 'You can keep reviewing other openings meanwhile.', ready: 'Prepared and waiting. Nothing has been sent.', rejected: 'Nova will not apply to this opening.' }[me] || '';
+    out.approve = () => this.approve(id); out.reject = () => this.reject(id, 'new'); out.discard = () => this.reject(id, 'ready');
+    out.restore = () => { this.mark(id, 'new'); this.setState({ filter: 'new' }); }; out.openReview = () => this.review(id);
+    const done = s.step[id] || 0;
+    out.prepSteps = PREP.map((text, i) => ({ text, state: i < done ? 'Done' : i === done ? 'Working' : 'Next', cls: i < done ? 't ok' : i === done ? 't brand' : 't' }));
+    const letterUsed = !raw.easy;
+    const tab = !letterUsed && s.tab === 'letter' ? 'form' : s.tab;
+    out.tabs = [['form', 'Form answers'], ['resume', 'Resume']].concat(letterUsed ? [['letter', 'Cover letter']] : []).map(([k, label]) => ({ label, on: tab === k, go: () => this.setState({ tab: k }) }));
+    out.tabForm = tab === 'form'; out.tabResume = tab === 'resume'; out.tabLetter = tab === 'letter';
+    const miss = []; let total = 0;
+    out.pages = this.form(raw).map(p => ({ title: p.title, fields: p.f.map(([k, label, val, src, long]) => {
+      const key = id + '.' + k, edited = s.vals[key] !== undefined && s.vals[key] !== val, need = src === 'need';
+      const sample = k === 'notice' ? '60 days' : '₹50 lakh a year';
+      const value = s.vals[key] !== undefined ? s.vals[key] : need && raw.status === 'submitted' ? sample : val;
+      const empty = !String(value).trim(); total++; if (empty) miss.push(label.toLowerCase());
+      return { id: key.replace('.', '-'), label, value, long: !!long, short: !long, col: long ? '1 / -1' : 'auto', ph: need ? 'For example, ' + sample : '',
+        src: empty ? 'Needs your answer' : need ? 'Your answer' : edited ? 'Edited by you' : src, srcClass: empty ? 't warn' : need || edited ? 't ok' : src === 'Written by Nova' ? 't brand' : 't', cls: empty ? 'f need' : 'f',
+        set: e => { if (sent) return; const v = e.target.value; this.setState(q => ({ vals: { ...q.vals, [key]: v } })); } };
+    }) }));
+    out.missing = miss.length ? miss.join(', ') + '.' : ''; out.blocked = miss.length > 0; out.answered = (total - miss.length) + ' of ' + total + ' filled in';
+    out.sent = sent; out.canEdit = !sent; out.letterState = letterUsed ? 'Attached' : 'Not asked for';
+    out.sideTitle = sent ? 'Application sent' : miss.length ? 'Almost ready' : 'Ready to send';
+    out.submit = () => { this.note('Sent your approved application to ' + raw.company + ' through ' + this.dest(raw) + '.'); this.setState(q => ({ status: { ...q.status, [id]: 'submitted' }, when: { ...q.when, [id]: 'Just now' }, toast: { text: 'Application sent to ' + raw.company + '.' } })); };
+    const base = ['Java', 'REST APIs', 'Docker', 'PostgreSQL', 'CI/CD', 'Spring Boot', 'Kafka', 'System design', 'Team leadership'];
+    const cv = [
+      ['Summary', 'Rewritten to point at ' + raw.focus + '.', 'Software engineer with 8 years of experience in Java and Spring Boot across finance and enterprise products.', 'Backend engineer with 8 years of experience in Java and Spring Boot across finance and enterprise products, with a focus on ' + raw.focus + '.'],
+      ['Skills order', 'Skills this job asks for come first. None were added.', base.join(', '), raw.have.concat(base.filter(b => !raw.have.includes(b))).join(', ')],
+      ['First bullet', 'Same work, described in the words this employer uses.', 'Worked on Java services for the finance platform.', 'Built and maintained Java and Spring Boot backend services for a finance platform.']
+    ].map(([title, note, a, b], i) => { const key = id + i, r = !!s.revert[key]; return { title, note, text: r ? a : b, bg: r ? 'transparent' : '#fff0c2', on: !r, btn: r ? 'Use Nova\'s version' : 'Use my original', flip: () => this.setState(q => ({ revert: { ...q.revert, [key]: !q.revert[key] } })) }; });
+    out.changes = cv; out.cv0 = cv[0]; out.cv1 = cv[1]; out.cv2 = cv[2];
+    const kind = s.letterKind[id] || 'std';
+    out.letter = s.letters[id] !== undefined ? s.letters[id] : this.letterText(raw, kind);
+    out.setLetter = e => { if (sent) return; const v = e.target.value; this.setState(q => ({ letters: { ...q.letters, [id]: v } })); };
+    const use = k => () => this.setState(q => ({ letterKind: { ...q.letterKind, [id]: k }, letters: { ...q.letters, [id]: undefined } }));
+    out.letterStd = kind === 'std'; out.letterShort = kind === 'short'; out.useStd = use('std'); out.useShort = use('short');
+    return out;
+  }
+}
+</script>
+</body>
+</html>

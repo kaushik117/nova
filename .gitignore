@@ -1,0 +1,58 @@
+# Dependencies and build output
+node_modules/
+out/
+dist/
+*.tsbuildinfo
+
+# Nova's data: resume, answers, applications, saved logins, Apify token,
+# LinkedIn session. It normally lives in %APPDATA%\Nova; these rules cover
+# a copy or a test profile placed in this folder.
+/data/
+/Nova/
+/profile*/
+/e2e/
+nova.json
+nova.json.*
+*.bin
+Partitions/
+Cookies
+Cookies-journal
+Local State
+Local Storage/
+Session Storage/
+IndexedDB/
+
+# Resumes, cover letters and exports
+*.pdf
+*.doc
+*.docx
+*.rtf
+*.csv
+*.xlsx
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*token*.txt
+credentials*.json
+secrets*.json
+.npmrc
+.claude/
+
+# Logs, dumps, screenshots and system files
+*.log
+*.dmp
+/*.png
+/*.jpg
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Private notes
+/docs/requirements.md
