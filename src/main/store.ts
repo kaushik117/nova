@@ -29,6 +29,7 @@ function normalize(raw: Partial<AppData>): AppData {
     if (old !== 'manual') data.prefs.schedule = data.prefs.schedule.map(() => (old === 'daily' ? ['09:00'] : ['09:00', '13:00', '17:00']));
   }
   delete (data.prefs as { frequency?: string }).frequency;
+  for (const r of data.searches) if (r.status === 'running') Object.assign(r, { status: 'stopped', error: 'Nova was closed during this search.' });
   for (const o of data.openings) {
     if (o.status === 'preparing') {
       o.status = 'new';

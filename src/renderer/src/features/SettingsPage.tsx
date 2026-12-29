@@ -192,6 +192,11 @@ export function SettingsPage() {
       <Section title="Connections">
         <ConnectionList />
       </Section>
+      <Section title="Notifications">
+        <Row label="Desktop notifications" hint="New matches, applications that need you, and scheduled searches that fail. Shown only while you are using another window.">
+          <Toggle label="Desktop notifications" checked={settings.notifications} onChange={(notifications) => save({ notifications })} />
+        </Row>
+      </Section>
       <Section title="Finding jobs">
         <Row label="Search LinkedIn with" hint={settings.searchWith === 'apify' ? 'Your LinkedIn account is only used to apply.' : 'Nova searches with your own LinkedIn account, which raises the risk of a restriction.'}>
           <Segmented
@@ -251,9 +256,6 @@ export function SettingsPage() {
               { value: 'dark', label: 'Dark' },
             ]}
           />
-        </Row>
-        <Row label="Desktop notifications">
-          <Toggle label="Desktop notifications" checked={settings.notifications} onChange={(notifications) => save({ notifications })} />
         </Row>
         <Row label="Your data" hint="Kept on this PC. Job pages and your resume are sent to the AI you connect.">
           <div className="flex gap-3">

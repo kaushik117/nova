@@ -38,6 +38,10 @@ const prompts = [];
 globalThis.__novaFakeAi = (task, prompt) => {
   prompts.push(prompt);
   if (task === 'match') {
+    if (/Company: (Vetco|Openco)/.test(prompt)) return { isJob: true, role: 'Java Lead', company: prompt.includes('Vetco') ? 'Vetco' : 'Openco', place: 'Mumbai', mode: 'Hybrid', jobType: 'Full time', pay: '', posted: 'today', yearsMin: prompt.includes('Vetco') ? 22 : 8, yearsMax: 0, fit: 91, why: 'Test.', matched: [], gaps: [], checks: [], flag: '' };
+    if (prompt.includes('Company: Deskco')) return { isJob: true, role: 'Java Lead', company: 'Deskco', place: 'Mumbai', mode: 'On site', jobType: 'Full time', pay: '', posted: 'today', fit: 95, why: 'Test.', matched: [], gaps: [], checks: [], flag: '' };
+    const other = /Company: (Harborly|Bigco \d+)\nLocation: (\w+)/.exec(prompt);
+    if (other) return { isJob: true, role: 'Backend Engineer', company: other[1], place: other[2], mode: 'Hybrid', jobType: 'Full time', pay: '', posted: 'today', fit: other[1] === 'Harborly' ? 90 : 20, why: 'Test.', matched: [], gaps: [], checks: [], flag: '' };
     const easy = /Kitebridge,|Company: Kitebridge/.test(prompt);
     return { isJob: true, role: easy ? 'Backend Engineer' : prompt.includes('Join us') ? (name === 'signin' ? 'Platform Engineer' : 'Engineer') : 'Senior Java Engineer', company: easy ? 'Kitebridge' : prompt.includes('Join us') ? 'Plainco' : 'Tidewise', place: 'Pune', mode: 'Hybrid', jobType: 'Full time', pay: '', posted: 'today', fit: easy ? 88 : 93, why: 'Your Java and Kafka work covers the main needs. Kubernetes is missing.', matched: [{ name: 'Java', proof: '8 years' }, { name: 'Kafka', proof: 'Batch work at Sample Finance' }], gaps: ['Kubernetes'], checks: [{ text: 'Hybrid', ok: true }, { text: 'Salary not listed', ok: false }], flag: '' };
   }
@@ -315,6 +319,11 @@ const scenarios = {
   async apify(site) {
     await fails(`window.nova.openings.search()`, /Connect Apify/);
     await nav('Settings');
+    const bell = `document.querySelector('[role=switch][aria-label="Desktop notifications"]')`;
+    await js(`${bell}.click()`);
+    await until('notifications off', async () => (await js('window.nova.app.snapshot()')).settings.notifications === false && (await js(`${bell}.ariaChecked`)) === 'false');
+    await js(`${bell}.click()`);
+    await until('notifications on', async () => (await js('window.nova.app.snapshot()')).settings.notifications === true);
     await click('Connect', `[...document.querySelectorAll('.bg-sunken')].find((d) => d.innerText.startsWith('Apify'))`);
     await wait(400);
     await shot('apify');
@@ -344,6 +353,35 @@ const scenarios = {
     assert.equal(site.apify[1].datePosted, 'r86400', 'a complete search is only topped up');
     for (const id of ['1111111', '2222222']) assert(site.apify[1].skipJobId.includes(id));
     assert.equal((await openings()).length, before);
+    const second = (await js('window.nova.app.snapshot()')).searches[0];
+    assert.deepEqual([second.items.length, second.read, second.rows[0].found], [0, 0, 0], 'nothing from the first search comes back, dropped ones included');
+    // Every place is searched, and a place with many openings can't use up the reading limit.
+    await js(`window.nova.prefs.update({ titles: ['Java Engineer', 'Java Lead'], locations: ['Bigcity', 'Mumbai'], readLimit: 25, modes: ['Remote', 'Hybrid'] })`);
+    await nav('Preferences');
+    const years = async (label, value) => { await js(`(() => { const i = document.querySelector('[aria-label="${label}"]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, '${value}'); i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new FocusEvent('focusout', { bubbles: true })); })()`); };
+    await years('Lowest years of experience', '10');
+    await until('the lowest years', async () => (await js('window.nova.app.snapshot()')).prefs.yearsMin === 10);
+    await years('Highest years of experience', '20');
+    await until('the highest years', async () => (await js('window.nova.app.snapshot()')).prefs.yearsMax === 20);
+    await fails(`window.nova.prefs.update({ yearsMin: 25 })`, /above the highest/);
+    await shot('years');
+    await js('window.nova.openings.search()');
+    await status('Harborly', 'new');
+    await idle();
+    assert.deepEqual(site.apify.slice(2).map((a) => `${a.keywords}, ${a.location}`).sort(), ['Java Engineer, Bigcity', 'Java Engineer, Mumbai', 'Java Lead, Bigcity', 'Java Lead, Mumbai']);
+    const run = (await js('window.nova.app.snapshot()')).searches[0];
+    assert.deepEqual([run.status, run.via, run.read, run.good, run.added, run.left], ['done', 'apify', 25, 2, 23, 39]);
+    assert.deepEqual(run.rows.map((r) => [r.place, r.state]), [['Bigcity', 'done'], ['Mumbai', 'done'], ['Bigcity', 'done'], ['Mumbai', 'done']]);
+    assert.equal(run.rows.reduce((n, r) => n + r.found, 0), 67, 'an opening found twice counts once');
+    assert.deepEqual(['matched', 'low', 'dropped'].map((r) => run.items.filter((i) => i.result === r).length), [2, 21, 5]);
+    assert.deepEqual(run.items.filter((i) => i.result === 'dropped').map((i) => [i.title, i.reason]).sort(), [['Java Engineer', 'It asks for fewer years of experience than you set.'], ['Java Engineer', 'The posting says it is office-based, which is not in your preferences.'], ['Java Lead', 'It asks for 22+ years of experience, outside the range you set.'], ['Java Lead', 'The work mode is on site, which is not in your preferences.'], ['Senior Java Engineer', 'A repost of a job you already have.']]);
+    assert(run.items.find((i) => i.company === 'Bigco 3'), 'the closest title is read before newer, looser ones');
+    assert(run.known >= 3, 'openings from earlier searches are left out');
+    const first = (await js('window.nova.app.snapshot()')).searches.at(-1);
+    assert.deepEqual(first.items.filter((i) => i.result === 'dropped').map((i) => [i.company, i.reason]).sort(), [['Contractco', 'The job type is Contract, which is not in your preferences.'], ['SkipMe Corp', 'You chose to skip this company.']]);
+    await nav('Activity');
+    assert.match(await js('document.body.innerText'), /67 new found, 25 read, 2 matched, 21 scored low, 5 dropped/);
+    await shot('searches');
     // Applying continues on LinkedIn as before.
     await js(`window.nova.openings.approve('${list.find((o) => o.externalId === '1111111').id}')`);
     await status('Kitebridge', 'ready');

@@ -43,6 +43,8 @@ export interface MatchResult {
   jobType: string;
   pay: string;
   posted: string;
+  yearsMin: number;
+  yearsMax: number;
   fit: number;
   why: string;
   matched: { name: string; proof: string }[];
@@ -56,11 +58,12 @@ export const matchJob = (text: string, doc: ResumeDoc, prefs: Preferences): Prom
   user: `Read this job posting and judge how well it fits the person.
 - isJob: false if the page is not a single open job posting.
 - mode: "Remote", "Hybrid", "On site" or "". jobType: "Full time", "Contract", "Part time" or "". pay and posted: as written, or "".
+- yearsMin and yearsMax: the total years of experience the job asks for, not years with a single tool. "8 to 12 years" is 8 and 12; "10+ years" is 10 and 0. Both 0 if it does not say.
 - fit: 0 to 100. Weigh required skills most, then seniority and years, then industry. 85+ means nearly every must-have is on the resume. Be strict: most jobs are below 80.
 - why: two short sentences to the person ("you"), including the main reservation.
 - matched: skills the job asks for that the resume proves, most important first, at most 8. proof: under 8 words, where the resume shows it.
 - gaps: skills or requirements the job asks for that the resume does not show, at most 6.
-- checks: one short item each for pay, work mode, location and job type, with ok = whether it meets the preferences. If pay is missing, use "Salary not listed" with ok false.
+- checks: one short item each for pay, work mode, location, job type and years of experience, with ok = whether it meets the preferences. If pay is missing, use "Salary not listed" with ok false.
 - flag: one sentence if something needs care before applying (asks for money or bank details, no real company, requirement clearly out of reach, reposted many times). Otherwise "".
 
 Preferences: ${JSON.stringify(prefs)}
@@ -70,6 +73,7 @@ ${resume(doc)}
 ${fence('job_page', text)}`,
   schema: obj({
     isJob: { type: 'boolean' }, role: S, company: S, place: S, mode: S, jobType: S, pay: S, posted: S,
+    yearsMin: { type: 'number' }, yearsMax: { type: 'number' },
     fit: { type: 'number' }, why: S, matched: list(obj({ name: S, proof: S })), gaps: list(S),
     checks: list(obj({ text: S, ok: { type: 'boolean' } })), flag: S,
   }),

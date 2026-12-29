@@ -161,7 +161,7 @@ function Detail({ o, onHandled }: { o: Opening; onHandled: () => void }) {
 }
 
 export function MatchesPage({ id }: { id?: string }) {
-  const { openings, prefs, settings, lastSearchAt, waiting } = useSnapshot();
+  const { openings, prefs, settings, lastSearchAt, waiting, searches } = useSnapshot();
   const jobs = useApp((s) => s.jobs).filter((j) => j.status === 'running');
   const viaApify = settings.searchWith === 'apify';
   const source = useApp((s) => s.connections[viaApify ? 'apify' : 'linkedin'].state);
@@ -193,17 +193,20 @@ export function MatchesPage({ id }: { id?: string }) {
         <div className="no-drag flex items-center gap-3">
           {search ? (
             <>
-              <span className="max-w-72 truncate text-[13px] font-semibold text-muted">{search.activity.at(-1)?.text}</span>
+              <button type="button" className="max-w-md cursor-pointer truncate text-[13px] font-semibold text-muted hover:underline" title="See the search log" onClick={() => navigate({ name: 'activity' })}>
+                {search.activity.at(-1)?.text}
+              </button>
               <Button size="sm" variant="ghost" onClick={() => void attempt("Couldn't stop", () => api.jobs.cancel(search.id))}>
                 Stop
               </Button>
             </>
           ) : (
             lastSearchAt && (
-              <span className="text-[13px] font-semibold text-muted">
+              <button type="button" className="cursor-pointer text-[13px] font-semibold text-muted hover:underline" title="See the search log" onClick={() => navigate({ name: 'activity' })}>
                 Searched {relTime(lastSearchAt)}
+                {searches[0] && `: ${searches[0].read} read, ${searches[0].good} matched`}
                 {waiting > 0 && `, ${waiting} more to read next time`}
-              </span>
+              </button>
             )
           )}
           {source === 'connected' ? (

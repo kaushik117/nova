@@ -27,6 +27,35 @@ function Choices<T extends string>({ all, on, onChange }: { all: T[]; on: T[]; o
   );
 }
 
+/** 0 is stored for an empty box and means no limit. */
+function YearsInput({ field, label }: { field: 'yearsMin' | 'yearsMax'; label: string }) {
+  const value = useSnapshot().prefs[field];
+  return (
+    <Input
+      key={value}
+      type="number"
+      min={0}
+      max={50}
+      aria-label={label}
+      placeholder="Any"
+      defaultValue={value || ''}
+      className="w-24"
+      onBlur={(e) => {
+        const input = e.target;
+        if ((Number(input.value) || 0) === value) return;
+        void attempt("Couldn't save", async () => {
+          try {
+            await api.prefs.update({ [field]: Number(input.value) || 0 });
+          } catch (error) {
+            input.value = value ? String(value) : '';
+            throw error;
+          }
+        });
+      }}
+    />
+  );
+}
+
 export function LookingFor() {
   const { prefs } = useSnapshot();
   return (
@@ -42,6 +71,14 @@ export function LookingFor() {
       </Row>
       <Row label="Job type">
         <Choices<JobType> all={['Full time', 'Contract', 'Part time']} on={prefs.types} onChange={(types) => save({ types })} />
+      </Row>
+      <Row label="Years of experience" hint="What the job asks for. 10+ counts as 10 to 15. Jobs that don’t say are kept.">
+        <div className="flex items-center gap-3 font-semibold">
+          <YearsInput field="yearsMin" label="Lowest years of experience" />
+          to
+          <YearsInput field="yearsMax" label="Highest years of experience" />
+          years
+        </div>
       </Row>
       <Row label="Minimum salary" htmlFor="salary">
         <Input key={prefs.minSalary} id="salary" defaultValue={prefs.minSalary} placeholder="For example, ₹35 lakh a year" onBlur={(e) => e.target.value !== prefs.minSalary && save({ minSalary: e.target.value.trim() })} />

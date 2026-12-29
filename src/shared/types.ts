@@ -65,6 +65,9 @@ export interface Preferences {
   modes: WorkMode[];
   types: JobType[];
   minSalary: string;
+  /** Years of experience a job should ask for. 0 means no limit on that side. */
+  yearsMin: number;
+  yearsMax: number;
   skipCompanies: string[];
   minFit: number;
   /** When Nova searches by itself: times for each day of the week, Sunday first. */
@@ -157,6 +160,9 @@ export interface Application {
 }
 
 export interface Opening {
+  /** Total years of experience the job asks for, 0 when not stated. An open “10+” has no upper end. */
+  yearsMin?: number;
+  yearsMax?: number;
   id: string;
   source: 'linkedin' | 'link';
   url: string;
@@ -210,17 +216,54 @@ export interface AppData {
   settings: Settings;
   openings: Opening[];
   log: LogEntry[];
+  /** What each search found and read, newest first. */
+  searches: SearchRun[];
   lastSearchAt?: ISODate;
   /** LinkedIn postings already read, so a search never spends time on them twice. */
   seen: string[];
-  /** Postings found but not read yet, oldest first. */
-  queue: { id: string; at: ISODate; tries: number; post?: { text: string; easyApply: boolean } }[];
+  /** Postings found but not read yet, oldest first. `from` is the search that found it. */
+  queue: { id: string; at: ISODate; tries: number; from?: string; post?: { text: string; easyApply: boolean } }[];
   /** When each Apify search last returned everything, so the next one can ask for less. */
   apifySwept: Record<string, ISODate>;
   /** Searches that were once read to their last page, so later runs only need the newer part. */
   swept: string[];
   /** The scheduled time last acted on, so each one runs once. */
   lastSlot?: ISODate;
+}
+
+export interface SearchItem {
+  title: string;
+  company: string;
+  place: string;
+  url: string;
+  result: 'matched' | 'low' | 'dropped';
+  fit?: number;
+  /** Why it was dropped, or what the AI said about the fit. */
+  reason: string;
+  openingId?: string;
+}
+
+export interface SearchRun {
+  id: string;
+  at: ISODate;
+  endedAt?: ISODate;
+  via: 'apify' | 'linkedin';
+  background: boolean;
+  status: 'running' | 'done' | 'stopped' | 'error';
+  error?: string;
+  /** One per job title and place. `found` counts postings Nova had not met before. */
+  rows: { title: string; place: string; found: number; state: 'waiting' | 'searching' | 'done' | 'error'; error?: string }[];
+  /** Every opening this search dealt with, in the order it happened. */
+  items: SearchItem[];
+  /** Openings from earlier searches that this one left out. */
+  known: number;
+  read: number;
+  added: number;
+  /** Added and at or above the match limit of that moment. */
+  good: number;
+  minFit: number;
+  /** Still unread when the search ended. */
+  left?: number;
 }
 
 export type AppSnapshot = Omit<AppData, 'seen' | 'queue' | 'swept' | 'apifySwept'> & { waiting: number };

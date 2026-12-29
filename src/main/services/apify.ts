@@ -29,7 +29,19 @@ export function clearToken(): void {
   fs.rmSync(file(), { force: true });
 }
 
-async function call<T>(route: string, opts: { key?: string; body?: unknown; method?: string; signal?: AbortSignal } = {}): Promise<T> {
+/** Reading again is free, so a hiccup at Apify gets a few more tries. Starting a run is never repeated: it could be paid for twice. */
+async function call<T>(route: string, opts: Parameters<typeof once>[1] = {}): Promise<T> {
+  for (let tries = 1; ; tries++) {
+    try {
+      return await once<T>(route, opts);
+    } catch (error) {
+      if (opts.body || opts.method || opts.signal?.aborted || tries >= 4 || !/could not reach|error 5\d\d/i.test((error as Error).message)) throw error;
+      await new Promise((r) => setTimeout(r, process.env.NOVA_E2E ? 50 : 3000 * tries));
+    }
+  }
+}
+
+async function once<T>(route: string, opts: { key?: string; body?: unknown; method?: string; signal?: AbortSignal } = {}): Promise<T> {
   const limit = AbortSignal.timeout(90_000);
   let res: Response;
   try {
@@ -46,8 +58,9 @@ async function call<T>(route: string, opts: { key?: string; body?: unknown; meth
   const json = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
   if (res.ok && json) return json as T;
   if (res.status === 401) throw new Error('Apify did not accept the token. It may have expired; create a new one and paste it in Settings.');
+  if (/memory|concurrent/i.test(json?.error?.message ?? '')) throw new Error('Apify is busy with your other runs. Nova will try this search again next time.');
   if (res.status === 402 || /usage|limit|credit/i.test(json?.error?.message ?? '')) throw new Error(`Your Apify plan has run out for now: ${json?.error?.message ?? 'usage limit reached'}`);
-  throw new Error(`Apify reported a problem: ${json?.error?.message ?? `error ${res.status}`}`);
+  throw new Error(`Apify reported a problem: ${res.status >= 500 ? `error ${res.status}` : (json?.error?.message ?? `error ${res.status}`)}`);
 }
 
 async function describe(key?: string): Promise<string> {

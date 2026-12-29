@@ -58,6 +58,7 @@ exports.start = () =>
     const sent = [];
     let signedIn = false;
     const apify = [];
+    let hiccup = false;
     const searches = [];
     let late = 0;
     const accounts = new Map();
@@ -75,12 +76,19 @@ exports.start = () =>
         if (route === 'acts/valig~linkedin-jobs-scraper/runs') {
           let body = '';
           req.on('data', (c) => (body += c));
-          req.on('end', () => { apify.push({ ...JSON.parse(body), cap: url.searchParams.get('maxTotalChargeUsd') }); json(201, { data: { id: 'run1', status: 'RUNNING', defaultDatasetId: 'ds1' } }); });
+          req.on('end', () => { apify.push({ ...JSON.parse(body), cap: url.searchParams.get('maxTotalChargeUsd') }); const n = apify.length; json(201, { data: { id: `run${n}`, status: 'RUNNING', defaultDatasetId: `ds${n}` } }); });
           return;
         }
-        if (route === 'actor-runs/run1') return json(200, { data: { id: 'run1', status: 'SUCCEEDED', defaultDatasetId: 'ds1' } });
+        const run = /^actor-runs\/run(\d+)$/.exec(route);
+        // Apify's gateway sometimes fails for a moment.
+        if (run && !hiccup) return (hiccup = true), json(502, null);
+        if (run) return json(200, { data: { id: `run${run[1]}`, status: 'SUCCEEDED', defaultDatasetId: `ds${run[1]}` } });
+        const asked = apify[Number(/^datasets\/ds(\d+)\/items$/.exec(route)?.[1]) - 1];
         const row = (id, title, companyName, more) => ({ id, title, companyName, location: 'Pune', contractType: 'Full-time', applyType: 'EXTERNAL', postedTimeAgo: '2 days ago', description: long, ...more });
-        if (route === 'datasets/ds1/items') return json(200, [row('1111111', 'Backend Engineer', 'Kitebridge', { applyType: 'EASY_APPLY' }), row('2222222', 'Senior Java Engineer', 'Tidewise'), row('4444444', 'Java Lead', 'SkipMe Corp'), row('7777777', 'Java Contractor', 'Contractco', { contractType: 'Contract' }), row('3333333', 'Old one', 'Join us')].filter((r) => !apify.at(-1).skipJobId.includes(r.id)));
+        // A place with more openings than one search may read.
+        if (asked?.location === 'Bigcity') return json(200, Array.from({ length: 60 }, (_, i) => row(String(9000000 + i), i === 3 ? 'Java Lead' : `Role ${i}`, `Bigco ${i}`, { location: 'Bigcity' })));
+        if (asked?.location === 'Mumbai') return json(200, [row('8888888', 'Backend Engineer', 'Harborly', { location: 'Mumbai' }), row('8888881', 'Java Engineer', 'Officeco', { location: 'Mumbai', description: `Work Mode: Work from Office. Support for onsite teams. ${long}` }), row('8888882', 'Java Lead', 'Deskco', { location: 'Mumbai' }), row('8888884', 'Java Engineer', 'Juniorco', { location: 'Mumbai', description: `Needs 3 - 5 years, with 2+ yrs of Kafka. ${long}` }), row('8888885', 'Java Lead', 'Vetco', { location: 'Mumbai', description: `Needs 22+ years. ${long}` }), row('8888886', 'Java Lead', 'Openco', { location: 'Mumbai', description: `Needs 8+ years. ${long}` }), row('8888883', 'Senior Java Engineer', 'Tidewise')]);
+        if (asked) return json(200, [row('1111111', 'Backend Engineer', 'Kitebridge', { applyType: 'EASY_APPLY' }), row('2222222', 'Senior Java Engineer', 'Tidewise'), row('4444444', 'Java Lead', 'SkipMe Corp'), row('7777777', 'Java Contractor', 'Contractco', { contractType: 'Contract' }), row('3333333', 'Old one', 'Join us')].filter((r) => !asked.skipJobId.includes(r.id)));
         return json(404, { error: { message: 'no such route' } });
       }
       if (req.method === 'POST') {

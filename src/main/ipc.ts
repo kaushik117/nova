@@ -76,6 +76,13 @@ export function registerIpc(getMain: () => BrowserWindow | null): void {
         if (clean.minFit !== undefined) clean.minFit = clamp(Math.round(clean.minFit), 0, 100);
         if (clean.dailyLimit !== undefined) clean.dailyLimit = clamp(Math.round(clean.dailyLimit), 1, 30);
         if (clean.readLimit !== undefined) clean.readLimit = clamp(Math.round(clean.readLimit), 10, 100);
+        if (clean.yearsMin !== undefined || clean.yearsMax !== undefined) {
+          const year = (n: number): number => clamp(Math.round(Number(n)) || 0, 0, 50);
+          const min = year(clean.yearsMin ?? store.data.prefs.yearsMin);
+          const max = year(clean.yearsMax ?? store.data.prefs.yearsMax);
+          if (max && min > max) throw new Error('The lowest number of years is above the highest.');
+          Object.assign(clean, { yearsMin: min, yearsMax: max });
+        }
         if (clean.schedule) clean.schedule = cleanWeek(clean.schedule);
         store.mutate((d) => {
           Object.assign(d.prefs, clean);
